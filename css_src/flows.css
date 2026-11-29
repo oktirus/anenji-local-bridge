@@ -1,0 +1,71 @@
+/* Реальні напрямки на схемі пов’язані зі сценарієм, а не з фоновою картинкою. */
+.flow-stage{position:relative;isolation:isolate}
+.flow-stage .house-scene{isolation:auto}
+.flow-stage .house{opacity:.8}
+.energy-connections{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;pointer-events:none}
+.energy-connections path{fill:none;vector-effect:non-scaling-stroke}
+.energy-track{stroke:#526169;stroke-width:2;stroke-dasharray:4 8;stroke-linecap:round}
+.energy-motion{stroke:#6ee7b7;stroke-width:3;stroke-dasharray:5 13;stroke-linecap:round;visibility:hidden}
+.energy-connections [data-active=true] .energy-track{stroke:#6ee7b7;stroke-opacity:.32;stroke-dasharray:none}
+.energy-connections [data-active=true] .energy-motion{visibility:visible;animation:energy-forward 1.1s linear infinite}
+@keyframes energy-forward{to{stroke-dashoffset:-36}}
+.flow-stage [data-flow-node]{position:relative;z-index:4}
+.flow-inverter{position:absolute!important;transform:translate(-50%,-50%);width:126px;min-height:79px;display:grid;grid-template-columns:24px 1fr;gap:5px 9px;align-content:center;align-items:center;border:1px solid var(--accent);border-radius:16px;padding:12px;background:var(--bg);box-shadow:0 0 0 5px color-mix(in srgb,var(--bg) 72%,transparent)}
+.flow-inverter>.icon{grid-row:1/3;width:24px;height:28px;color:#6ee7b7}
+.flow-inverter>strong{font-size:12px;font-weight:550}
+.flow-inverter>span{font-size:9px;color:var(--muted);line-height:1.5}
+.flow-caption{margin-block:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.flow-current{font-size:12px;color:var(--ink);line-height:1.8}
+.flow-legend{display:flex;align-items:center;gap:16px;font-size:10px;color:var(--muted);flex-wrap:wrap}
+.flow-legend>span{display:flex;align-items:center;gap:7px}
+.flow-legend i{width:25px;height:0;border-top:2px dashed #667680}
+.flow-legend .flow-legend-active{border-color:#6ee7b7}
+.flow-stage .source{background:var(--panel)}
+.flow-stage .source-battery .source-note{display:block;font-size:10px}
+.floating-sources{z-index:4}
+.floating-sources .source{position:absolute}
+.floating-sources .source::after{display:none}
+.habitat-scene .scene-baseline{display:none}
+.habitat-scene .scene-caption{bottom:10px}
+.dispatch-scene-bottom{position:relative;z-index:4}
+.dispatch-workspace .source-stack{position:relative;z-index:4}
+.dispatch-workspace .battery-panel{z-index:4}
+.dispatch-workspace .flow-inverter{width:116px;min-height:74px}
+.reserve-hero{min-height:640px;grid-template-columns:1fr 1.3fr;gap:32px}
+.reserve-visual{min-height:600px}
+.reserve-flow-sources{position:absolute;inset:0;pointer-events:none}
+.reserve-flow-sources .source{position:absolute;min-width:144px;max-width:185px;pointer-events:auto;padding:14px;border-radius:18px;gap:8px}
+.reserve-flow-sources .source-grid{top:18%;left:0}
+.reserve-flow-sources .source-solar{top:0;right:2%}
+.reserve-flow-sources .source-battery{bottom:8%;left:0}
+.reserve-flow-sources .source-load{bottom:0;right:0}
+.reserve-flow-sources .source-symbol{display:none}
+.reserve-flow-sources .source .measurement{font-size:27px}
+.reserve-flow-sources .source-title{font-size:12px}
+.reserve-flow-sources .source-note{font-size:10px}
+.reserve-visual .house-scene{width:100%;height:100%}
+.reserve-visual .scene-caption{display:none}
+.reserve-hero-copy .flow-caption{margin-top:28px;display:block;max-width:360px}
+.reserve-hero-copy .flow-legend{margin-top:12px}
+.route-junction,.route-to-house{visibility:hidden}
+.route-converter>.source::before{display:none}
+.route-converter .inverter-block{position:relative;z-index:4}
+.route-destination .source{position:relative;z-index:4}
+.evening-scene{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'grid solar' 'house house' 'battery load';gap:18px;align-content:center}
+.evening-sources{display:contents}
+.evening-scene .house-scene{grid-area:house;height:300px}
+.evening-sources .source-grid{grid-area:grid}
+.evening-sources .source-solar{grid-area:solar}
+.evening-sources .source-battery{grid-area:battery}
+.evening-sources .source-load{grid-area:load}
+.evening-scene .scene-caption{display:none}
+[data-state=unknown] .flow-inverter{border-color:var(--line)}
+[data-state=unknown] .flow-inverter>.icon{color:var(--muted)}
+[data-state=unknown] .flow-stage .house{opacity:.3}
+[data-state=unknown] .flow-legend-active{border-color:#667680}
+
+@media(max-width:1190px){.reserve-hero{gap:20px;grid-template-columns:.9fr 1.1fr}.reserve-hero h1{font-size:clamp(40px,4.3vw,60px)}.reserve-flow-sources .source{min-width:130px;max-width:155px;padding:12px}.reserve-flow-sources .source .measurement{font-size:25px}.reserve-flow-sources .source-arrow{display:none}.reserve-visual{min-height:580px}.evening-scene{gap:14px}.evening-scene .house-scene{height:270px}}
+@media(min-width:720px) and (max-width:959px){.reserve-hero{grid-template-columns:1fr;gap:24px}.reserve-hero-copy{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:center}.reserve-hero-copy>.device-name,.reserve-hero-copy>h1,.reserve-hero-copy>.status{grid-column:1}.reserve-charge,.reserve-summary,.reserve-mini-metrics{grid-column:2;margin-top:0}.reserve-charge{grid-row:2}.reserve-summary{grid-row:3}.reserve-mini-metrics{grid-row:4}.reserve-hero-copy>.flow-caption{grid-column:1/-1;max-width:none}.reserve-visual{min-height:540px}.reserve-visual .house-scene{min-height:540px}.reserve-flow-sources .source-grid{top:12%}.reserve-flow-sources .source-battery{bottom:10%}.evening-scene .house-scene{height:300px}.flow-inverter{width:112px;min-height:72px;padding:10px;gap:4px 7px}.flow-inverter>strong{font-size:11px}}
+@media(max-width:719px){.flow-inverter{width:108px;min-height:71px;padding:10px;gap:4px 6px;border-radius:14px}.flow-inverter>strong{font-size:11px}.flow-inverter>span{font-size:9px}.flow-inverter>.icon{width:22px}.flow-caption{display:block;margin-block:16px 20px}.flow-current{font-size:11px}.flow-legend{font-size:9px;margin-top:10px}.energy-track{stroke-width:1.8}.energy-motion{stroke-width:2.5}.habitat-scene{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'grid solar' 'house house' 'battery load';gap:18px}.habitat-scene .house-scene{grid-area:house;width:100%;height:auto;aspect-ratio:1.2}.floating-sources{display:contents}.floating-sources .source{position:relative;inset:auto;padding:14px 12px}.floating-sources .source-grid{grid-area:grid}.floating-sources .source-solar{grid-area:solar}.floating-sources .source-battery{grid-area:battery}.floating-sources .source-load{grid-area:load}.habitat-scene .scene-caption{display:none}.dispatch-workspace .flow-inverter{width:108px;min-height:71px}.dispatch-workspace .battery-panel{position:relative}.dispatch-scene .scene-caption{bottom:7px;font-size:9px}.reserve-hero{display:flex;flex-direction:column;gap:24px;min-height:0}.reserve-hero-copy{width:100%}.reserve-hero h1{font-size:43px}.reserve-hero-copy .flow-caption{margin-top:24px;max-width:none}.reserve-visual{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'grid solar' 'house house' 'battery load';gap:18px;aspect-ratio:auto;width:100%;margin:0;min-height:0}.reserve-visual::before{display:none}.reserve-visual .house-scene{grid-area:house;min-height:0;width:100%;height:auto;aspect-ratio:1.2}.reserve-flow-sources{display:contents}.reserve-flow-sources .source{position:relative;inset:auto;min-width:0;max-width:none;padding:14px 12px}.reserve-flow-sources .source-grid{grid-area:grid}.reserve-flow-sources .source-solar{grid-area:solar}.reserve-flow-sources .source-battery{grid-area:battery}.reserve-flow-sources .source-load{grid-area:load}.reserve-flow-sources .source .measurement{font-size:27px}.reserve-flow-sources .source-arrow{display:block;width:12px}.reserve-flow-sources .source-title{font-size:12px}.reserve-flow-sources .source-note{font-size:9px}.reserve-columns{margin-top:28px}.evening-scene{gap:18px}.evening-scene .house-scene{height:auto;aspect-ratio:1.2;max-height:400px}.evening-sources .source{padding:14px 12px}.evening-sources .source-symbol{display:none}.evening-sources .source-note{display:block;font-size:9px}.evening-sources .source-title{font-size:12px}.route-map .energy-connections{margin:0}.route-map .route-junction{height:35px}.route-map .route-to-house{min-height:46px}}
+@media(max-width:359px){.flow-inverter{width:100px;min-height:67px;padding:9px}.flow-inverter>strong{font-size:10px}.floating-sources .source,.reserve-flow-sources .source,.evening-sources .source{padding:13px 10px}.flow-current{font-size:10px}.flow-legend{gap:12px;font-size:9px}.reserve-hero h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){.energy-connections [data-active=true] .energy-motion{animation:none}}

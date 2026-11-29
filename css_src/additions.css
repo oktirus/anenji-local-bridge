@@ -1,0 +1,108 @@
+:root{--bad:#f0928c;--hatch-off-a:#ba7974;--hatch-off-b:#9b625f;--hatch-plan-a:#8fa8d4;--hatch-plan-b:#6f89b8}
+[hidden]{display:none!important}
+
+/* шапка і рядок свіжості даних */
+.ui-switch{border:1px solid var(--line);border-radius:100px;padding:0 16px;background:var(--panel)}
+.ui-switch:hover{text-decoration:none;filter:brightness(1.15)}
+.statusbar{justify-content:flex-start}
+.fresh-note i{border:0;background:var(--accent);flex:none}
+.fresh-note[data-fresh=stale] i{background:var(--warn)}
+.fresh-note[data-fresh=off] i{background:var(--muted)}
+@media(max-width:719px){
+  .ui-switch{width:auto;gap:6px;padding:0 12px;font-size:12px;margin-left:0}
+  .ui-switch>span{display:inline}
+  .ui-switch .ui-long{display:none}
+  .fresh-note{max-width:none}
+}
+
+/* напруга мережі підсвічується лише коли вийшла за норму */
+.voltage-metric .measurement{color:var(--ink)}
+.voltage-metric.is-bad .measurement{color:var(--warn)}
+
+/* вузли: примітка про запас батареї */
+.source-note.is-warn{color:var(--warn)}
+.status-dot{flex:none}
+
+/* графік відключень: самостійна розмітка панелі на явній сітці (у макеті не було перемикача дня й головного рядка) */
+.today-schedule{grid-area:schedule;display:grid;min-height:0;overflow:auto;padding:20px;border-color:#456158;background:#192c2c;scrollbar-width:thin;
+  grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr) auto;align-content:start;
+  grid-template-areas:'title switch' 'sub sub' 'msg msg' 'next next' 'total total' 'chart chart' 'legend legend' 'intervals intervals' 'note note'}
+.today-title{grid-area:title;align-self:center;font-size:17px;line-height:1.4;letter-spacing:-.3px}
+.today-sub{grid-area:sub;font-size:11px;color:var(--muted);margin-top:2px}
+.day-switch{grid-area:switch;margin:0}
+@media(pointer:fine){.day-switch button{min-height:34px;padding-block:6px}}
+.today-message{grid-area:msg;margin-top:12px;padding:9px 11px;border-radius:8px;background:#3a2523;color:var(--ink);font-size:12px;line-height:1.5}
+.today-next{grid-area:next;margin-top:14px}
+.today-next strong{display:block;font:650 19px/1.25 Manrope,sans-serif;letter-spacing:-.4px;color:var(--accent);text-wrap:balance}
+.today-next[data-tone=off] strong{color:var(--bad)}
+.today-next[data-tone=warn] strong{color:var(--warn)}
+.today-next[data-tone=idle] strong{color:var(--ink)}
+.today-next span{display:block;font-size:11px;line-height:1.5;color:var(--muted);margin-top:4px}
+.today-next span.is-warn{color:var(--warn)}
+.today-total{grid-area:total;display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px;font-size:11px;color:var(--muted)}
+.today-total strong{font-size:13px;color:var(--ink);font-weight:500}
+.today-chart{grid-area:chart;margin:0}
+.today-chart .day-ruler{height:30px;margin-top:10px;gap:3px}
+.today-chart .hour{display:flex;overflow:hidden;border-radius:3px;background:none;opacity:1}
+.today-chart .hour i{flex:1;background:#91ccb3;opacity:.9}
+.today-chart .hour i.off{background:repeating-linear-gradient(135deg,var(--hatch-off-a) 0 3px,var(--hatch-off-b) 3px 6px);opacity:1}
+.today-chart .hour i.planned{background:repeating-linear-gradient(135deg,var(--hatch-plan-a) 0 3px,var(--hatch-plan-b) 3px 6px);opacity:1}
+.today-chart .hour-now{outline:2px solid var(--ink);outline-offset:3px}
+.today-chart .ruler-labels{font-size:11px;margin-top:9px}
+.today-legend{grid-area:legend;display:flex;gap:16px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-block:12px}
+.today-legend>span{display:flex;align-items:center;gap:6px}
+.today-legend i{width:8px;height:8px;border-radius:2px}
+.today-on{background:#91ccb3}
+.today-off{background:var(--hatch-off-a)}
+.today-plan{background:var(--hatch-plan-a)}
+.today-intervals{grid-area:intervals;display:grid;gap:6px;min-height:0;overflow:auto;align-content:start;scrollbar-width:thin}
+.today-intervals>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-left:3px solid var(--hatch-off-a);background:#263132;border-radius:0 8px 8px 0}
+.today-intervals>div.planned{border-left-color:var(--hatch-plan-a)}
+.today-intervals>div.past{opacity:.5}
+.today-intervals>div.cur{background:#33403f;box-shadow:inset 0 0 0 1px #5c726b}
+.today-intervals span{font-family:Manrope,sans-serif;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.3px}
+.today-intervals small{font-size:10px;color:var(--muted);white-space:nowrap}
+.today-empty{font-size:12px;color:var(--muted);padding:6px 0}
+.today-note{grid-area:note;align-self:end;padding-top:12px;color:var(--muted);font-size:10px;line-height:1.6}
+.today-note.is-warn{color:var(--warn)}
+
+@media(min-width:1700px){.today-schedule{padding:26px}.today-next strong{font-size:21px}.today-chart .day-ruler{height:36px}}
+@media(min-width:1000px) and (max-height:799px){.today-legend{display:none}}
+@media(min-width:1000px) and (max-height:749px){
+  .today-schedule{padding:14px 16px}
+  .today-next{margin-top:10px}.today-next strong{font-size:17px}
+  .today-total{margin-top:10px}.today-chart .day-ruler{height:24px;margin-top:8px}
+  .today-intervals>div{padding:6px 10px}.today-note{padding-top:8px}
+}
+@media(min-width:720px) and (max-width:999px){
+  .today-schedule{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:12px 24px;overflow:visible;padding:18px;align-content:start;
+    grid-template-areas:'title switch' 'sub sub' 'msg msg' 'next total' 'chart chart' 'legend intervals' 'note note'}
+  .today-next{margin:0}.today-total{margin:0;align-self:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 14px}
+  .today-chart .day-ruler{margin-top:0}.today-legend{margin:0;align-self:center}.today-note{padding:0}
+  .day-switch{justify-self:end}
+}
+@media(max-width:719px){
+  .today-schedule{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;gap:2px 12px;padding:12px 14px;border-radius:16px;overflow:visible;
+    grid-template-areas:'title switch' 'sub switch' 'msg msg' 'next next' 'chart chart' 'intervals intervals'}
+  .today-title{font-size:15px;align-self:end}.today-sub{font-size:10px;margin:0}
+  .day-switch{align-self:center}.day-switch button{padding-inline:10px;font-size:11px}
+  .today-message{margin-top:8px;font-size:11px}
+  .today-next{margin:8px 0 0}.today-next strong{font-size:17px}
+  .today-total,.today-legend,.today-note{display:none}
+  .today-chart{margin-top:8px}.today-chart .day-ruler{margin-top:0;height:22px;gap:2px}
+  .today-chart .ruler-labels{font-size:9px;margin-top:6px}
+  .today-chart .hour-now{outline-width:1px;outline-offset:2px}
+  .today-intervals{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;margin-top:8px}
+  .today-intervals>div{justify-content:center;padding:5px 4px;border-left-width:2px;border-radius:0 5px 5px 0}
+  .today-intervals small{display:none}.today-intervals span{font-size:11px}
+  .today-empty{grid-column:1/-1;padding:0}
+}
+
+/* на маленьких телефонах схема не стискається настільки, щоб вузли налазили на будинок */
+@media(max-width:719px){.habitat-workspace .habitat-scene{height:clamp(300px,calc(100svh - 400px),430px)}}
+
+/* батарея: запас часу */
+.battery-hero .battery-runtime{font-size:12px;color:var(--ink);margin-top:2px}
+.battery-hero .battery-runtime[hidden]{display:none}
+.chart-summary{flex-wrap:wrap}
+@media(max-width:719px){.battery-panel .battery-hero>span.battery-runtime{max-width:none}}

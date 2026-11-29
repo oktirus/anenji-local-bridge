@@ -1,0 +1,18 @@
+[Unit]
+Description=Anenji outage schedule collector (writes outages.json)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=anenji
+Group=anenji
+WorkingDirectory=/opt/anenji-local-bridge
+EnvironmentFile=/opt/anenji-local-bridge/.env
+Environment=GPV_OUT=/var/lib/anenji-bridge/outages.json
+ExecStart=/usr/bin/python3 /opt/anenji-local-bridge/tools/gpv_collect.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/anenji-bridge

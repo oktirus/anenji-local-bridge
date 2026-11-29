@@ -1,0 +1,31 @@
+services:
+  anenji-bridge:
+    image: python:3.12-alpine
+    container_name: anenji-bridge
+    restart: unless-stopped
+    command: ["python", "-u", "/app/bridge.py"]
+    env_file: .env
+    environment:
+      DB_PATH: /data/anenji.db
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+    ports:
+      # the logger connects here (the router redirects it); must be reachable from the LAN
+      - "${BRIDGE_PORT:-18899}:${BRIDGE_PORT:-18899}"
+      # web UI + API without authentication: keep it on the LAN, never forward it to the internet
+      - "${HTTP_PORT:-8099}:${HTTP_PORT:-8099}"
+
+  # Optional: outage schedule collector (docs/outages.md). Start with: docker compose --profile gpv up -d
+  gpv-collector:
+    image: python:3.12-alpine
+    container_name: anenji-gpv
+    restart: unless-stopped
+    profiles: ["gpv"]
+    env_file: .env
+    environment:
+      GPV_OUT: /data/outages.json
+    command: ["sh", "-c", "while true; do python -u /tools/gpv_collect.py; sleep ${GPV_INTERVAL_S:-1800}; done"]
+    volumes:
+      - ./tools:/tools:ro
+      - ./data:/data

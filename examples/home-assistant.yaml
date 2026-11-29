@@ -1,0 +1,66 @@
+# Home Assistant: REST sensors from the bridge API (configuration.yaml or a package).
+# Replace 192.168.1.10 with your bridge host. One request every 15 s feeds all sensors.
+rest:
+  - resource: http://192.168.1.10:8099/api/latest
+    scan_interval: 15
+    sensor:
+      - name: "Inverter battery voltage"
+        unique_id: inverter_batt_v
+        value_template: "{{ value_json.summary.batt_v }}"
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+      - name: "Inverter battery current"
+        unique_id: inverter_batt_i
+        value_template: "{{ value_json.summary.batt_i }}"
+        unit_of_measurement: "A"
+        device_class: current
+        state_class: measurement
+      - name: "Inverter battery power"
+        unique_id: inverter_batt_p
+        value_template: "{{ value_json.summary.batt_p }}"
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+      - name: "Inverter grid voltage"
+        unique_id: inverter_grid_v
+        value_template: "{{ value_json.summary.grid_v }}"
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+      - name: "Inverter load"
+        unique_id: inverter_load_p
+        value_template: "{{ value_json.summary.out_p }}"
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+      - name: "Inverter PV power"
+        unique_id: inverter_pv_p
+        value_template: "{{ value_json.summary.pv_p }}"
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+      - name: "Inverter mode"
+        unique_id: inverter_mode
+        value_template: "{{ value_json.summary.mode }}"
+
+  - resource: http://192.168.1.10:8099/api/outages
+    scan_interval: 60
+    sensor:
+      - name: "Inverter battery runtime"
+        unique_id: inverter_runtime_h
+        value_template: "{{ value_json.battery.hours if value_json.battery else none }}"
+        unit_of_measurement: "h"
+      - name: "Inverter battery SOC (coulomb)"
+        unique_id: inverter_soc_coulomb
+        value_template: "{{ value_json.battery.soc if value_json.battery else none }}"
+        unit_of_measurement: "%"
+        device_class: battery
+
+binary_sensor:
+  - platform: template
+    sensors:
+      inverter_grid_present:
+        friendly_name: "Grid present"
+        device_class: power
+        value_template: "{{ states('sensor.inverter_grid_voltage') | float(0) > 100 }}"

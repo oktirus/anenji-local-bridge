@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101c21"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m13 2-8 12h7l-1 8 8-12h-7Z' fill='none' stroke='%238fe3cb' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"><title>Дім — Anenji</title><link rel="stylesheet" href="home.css"><script src="charts.js" defer></script><script src="home.js" defer></script><script src="workspace.js" defer></script></head>
+<body data-design="habitat" data-state="unknown">
+<a class="skip-link" href="#overview">До показників</a>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Anenji: головний екран"><span class="brand-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-8 12h7l-1 8 8-12h-7Z"/></svg></span><span>Anenji<span class="brand-sub">Мій енергопростір</span></span></a>
+  <div class="page-identity"><strong>Дім</strong><span>Просторовий огляд</span></div>
+</header>
+<div class="statusbar" role="region" aria-label="Навігація та стан з’єднання">
+  <nav class="main-nav" role="tablist" aria-label="Розділи Anenji">
+    <button type="button" role="tab" id="tab-home" aria-controls="view-home" aria-selected="true" data-view="home">Дім</button>
+    <button type="button" role="tab" id="tab-monitor" aria-controls="view-monitor" aria-selected="false" tabindex="-1" data-view="monitor">Моніторинг</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1" data-view="settings">Налаштування</button>
+    <button type="button" role="tab" id="tab-other" aria-controls="view-other" aria-selected="false" tabindex="-1" data-view="other">Інше</button>
+  </nav>
+  <span class="fresh-note" id="fresh" data-fresh="off"><i></i><span id="fresh-text">Підключаємось…</span></span>
+</div>
+<main class="habitat-main" id="overview">
+ <div id="view-home" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+  <section class="habitat-first-screen">
+    <div class="section-heading"><div><p class="device-name">ANJ-4000W-24V</p><h1 id="home-title">Очікуємо на дані.</h1></div><span class="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Немає даних</span></span></div>
+    <div class="habitat-workspace">
+      <section class="habitat-scene" aria-label="Енергосистема будинку">
+        <div class="house-scene"><div class="ground-plane" aria-hidden="true"></div><img class="house" src="energy-house-anj.png" width="1280" height="1280" alt="Ізометричний будинок із сонячними панелями, батареєю, інвертором та підключенням до мережі" fetchpriority="high"></div>
+        <div class="floating-sources" id="nodes"></div>
+      </section>
+      <div class="flow-caption"><p class="flow-current" id="flow-text" role="status" aria-live="polite"></p><div class="flow-legend"><span><i class="flow-legend-active"></i>Енергія рухається</span><span><i></i>Немає потоку</span></div></div>
+      <aside class="panel today-schedule" id="schedule" aria-labelledby="sch-title">
+        <h2 id="sch-title" class="today-title">Відключення</h2><p class="today-sub" id="sch-sub">…</p>
+        <div class="segmented day-switch" role="group" aria-label="День графіка"><button type="button" data-day="0" aria-pressed="true">Сьогодні</button><button type="button" data-day="1" aria-pressed="false">Завтра</button></div>
+        <p class="today-message" id="sch-msg" hidden></p>
+        <p class="schedule-state" id="sch-state" hidden></p><div class="today-next" id="sch-next-box" data-tone="idle"><strong id="sch-next">Графік завантажується…</strong><span id="sch-next-sub"></span></div>
+        <div class="today-total" id="sch-total" hidden><div><strong id="sch-count">—</strong><span id="sch-count-label">відключень за день</span></div><div><strong id="sch-hours">—</strong><span>без світла</span></div><div><strong id="sch-on">—</strong><span>зі світлом</span></div></div>
+        <figure class="today-chart"><figcaption class="visually-hidden" id="sch-alt"></figcaption><div class="day-ruler" id="ruler" aria-hidden="true"></div><div class="ruler-labels" id="ruler-labels" aria-hidden="true"></div></figure>
+        <div class="today-legend"><span><i class="today-on"></i>Світло є</span><span><i class="today-off"></i>Відключення</span><span id="legend-plan" hidden><i class="today-plan"></i>Планові роботи</span></div>
+        <div class="today-intervals" id="sch-list" role="group" aria-label="Інтервали без світла"></div>
+        <p class="today-note" id="sch-note"></p>
+      </aside>
+    </div>
+  </section>
+  <p class="voltage-note" id="voltage-note" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span id="voltage-text"></span></p>
+  <div class="lower-grid">
+    <section class="panel chart-panel" id="history"><div class="panel-heading"><div><h2>Споживання будинку</h2><p id="chart-sub">Історія з мосту</p></div><div class="segmented" role="group" aria-label="Період графіка"><button type="button" data-range="60" aria-pressed="true">1 год</button><button type="button" data-range="360" aria-pressed="false">6 год</button><button type="button" data-range="1440" aria-pressed="false">Доба</button></div></div>
+      <div class="chart-summary"><span class="measurement"><b id="chart-now">—</b><span class="unit">W</span></span><span id="chart-max">поточне навантаження</span></div>
+      <div class="chart-plot"><svg viewBox="0 0 800 150" role="img" aria-label="Графік навантаження будинку" id="chart-svg" preserveAspectRatio="none"><defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".2"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="chart-grid" d="M0 20H800M0 75H800M0 130H800"/><g id="chart-paths"></g></svg><span class="no-history" id="no-history" hidden>Історія недоступна</span></div>
+      <div class="chart-axis"><span id="axis-a"></span><span id="axis-b"></span><span id="axis-c"></span></div></section>
+    <section class="battery-panel panel"><div class="panel-heading"><h2>Батарея</h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="17" height="12" rx="3"/><path d="M22 10v4M7 10v4m4-4v4m4-4v4"/></svg></div>
+      <div class="battery-hero"><span class="measurement"><b data-v="soc">—</b><span class="unit">%</span></span><span id="battery-note">Стан невідомий</span><span class="battery-runtime" id="battery-runtime" hidden></span></div>
+      <div class="battery-track" role="meter" aria-label="Заряд батареї" aria-valuemin="0" aria-valuemax="100" id="battery-track"><span></span></div>
+      <div class="battery-facts"><div><span>Напруга</span><span class="measurement"><b data-v="batteryV">—</b><span class="unit">V</span></span></div><div><span>Струм</span><span class="measurement"><b data-v="batteryA">—</b><span class="unit">A</span></span></div></div>
+      <button class="text-button" type="button" data-node="battery">Деталі батареї <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></section>
+  </div>
+  <section class="panel telemetry-panel" id="telemetry"><div class="panel-heading"><h2>Параметри інвертора</h2><span class="quiet">Живі показники</span></div><div class="telemetry" id="telemetry-grid"></div></section>
+  <section class="system-notices" id="system-notices" aria-label="Стан системи" aria-live="polite"></section>
+  <section class="extra-history" aria-labelledby="extra-chart-title"><div class="panel-heading"><div><h2 id="extra-chart-title">Батарея та генерація</h2><p>Історія за останню годину</p></div></div><div id="extra-charts" class="history-grid"><p class="empty-state">Завантажуємо історію…</p></div></section>
+ </div>
+ <section id="view-monitor" class="app-view" role="tabpanel" aria-labelledby="tab-monitor" tabindex="0" hidden>
+  <div class="view-heading"><div><p class="device-name">Енергія у цифрах</p><h1>Моніторинг</h1><p class="view-description">Автономність, споживання та стан системи.</p></div><div class="segmented" id="monitor-period" role="group" aria-label="Період моніторингу"><button type="button" data-period="60" aria-pressed="false">1 год</button><button type="button" data-period="1440" aria-pressed="true">24 год</button><button type="button" data-period="10080" aria-pressed="false">7 діб</button><button type="button" data-period="43200" aria-pressed="false">30 діб</button></div></div>
+  <p class="view-message" id="monitor-message" role="status"></p>
+  <div class="analytics-grid" id="analytics"><p class="empty-state">Завантажуємо аналітику…</p></div>
+ </section>
+ <section id="view-settings" class="app-view" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden>
+  <div class="view-heading"><div><p class="device-name">Пристрій та міст</p><h1>Налаштування</h1><p class="view-description">Усі поточні уставки, їхні межі та журнал змін.</p></div><span class="read-badge">Редагування з підтвердженням</span></div>
+  <p class="view-message">Зміни надсилаються лише після «Зберегти» та підтвердження. Запис перевіряється читанням і потрапляє в журнал.</p>
+  <div id="bridge-config" class="config-grid"><p class="empty-state">Завантажуємо конфігурацію…</p></div>
+  <div class="list-toolbar"><h2>Уставки інвертора <span class="count-badge" id="settings-count">—</span></h2><label class="search-field"><span class="visually-hidden">Пошук уставок</span><input id="settings-search" type="search" placeholder="Назва або номер регістра" autocomplete="off"></label></div>
+  <p class="view-message" id="settings-freshness"></p>
+  <label class="unknown-permission"><input id="allow-unknown" type="checkbox"><span>Дозволити редагування непідтверджених уставок<small>Призначення й безпечні межі цих регістрів не встановлені.</small></span></label>
+  <div id="settings-groups" class="settings-groups"><p class="empty-state">Очікуємо дані інвертора…</p></div>
+  <details class="panel section-details" id="writes-section" open><summary><span>Журнал змін</span><span class="summary-meta" id="writes-count"></span></summary><p class="fine-print">Історія записів із мосту, включно зі зворотним читанням.</p><div class="table-scroll"><table class="data-table" id="writes-table"><caption class="visually-hidden">Журнал змін параметрів інвертора</caption><thead><tr><th>Час</th><th>Рег.</th><th>Параметр</th><th>Було</th><th>Стало</th><th>Результат</th></tr></thead><tbody></tbody></table></div><p id="writes-message" class="view-message" role="status"></p></details>
+ </section>
+ <section id="view-other" class="app-view" role="tabpanel" aria-labelledby="tab-other" tabindex="0" hidden>
+  <div class="view-heading"><div><p class="device-name">Повна картина</p><h1>Регістри та міст</h1><p class="view-description">Сирі значення, ручне читання та діагностика з’єднання.</p></div><span class="read-badge">Лише читання</span></div>
+  <section class="panel registers-panel"><div class="list-toolbar"><h2>Регістри <span class="count-badge" id="register-count">—</span></h2><label class="search-field"><span class="visually-hidden">Пошук регістрів</span><input id="register-search" type="search" placeholder="Назва або номер регістра" autocomplete="off"></label></div><div class="filter-tabs" id="register-groups" role="group" aria-label="Група регістрів"></div><p id="register-freshness" class="view-message"></p><div class="table-scroll"><table class="data-table" id="register-table"><caption class="visually-hidden">Значення регістрів інвертора</caption><thead><tr><th>Рег.</th><th>Параметр</th><th>Значення</th><th>raw</th></tr></thead><tbody></tbody></table></div><p class="fine-print">«?» означає, що призначення регістра не підтверджено. raw — сире 16-бітне значення.</p></section>
+  <section class="panel scan-panel"><div class="panel-heading"><div><h2>Ручне читання</h2><p>Прочитати блок регістрів без зміни значень.</p></div></div><form id="scan-form" class="scan-form"><label>Початкова адреса<input id="scan-start" type="number" min="0" max="65535" step="1" value="256" required></label><label>Кількість<input id="scan-count" type="number" min="1" max="64" step="1" value="16" required></label><button class="action-button" type="submit" id="scan-submit">Прочитати</button></form><p class="view-message" id="scan-status" role="status">Запит надсилається тільки після натискання кнопки.</p><div class="table-scroll" id="scan-result" hidden><table class="data-table"><caption class="visually-hidden">Результат ручного читання</caption><thead><tr><th>Регістр</th><th>Значення</th><th>HEX</th><th>Signed</th></tr></thead><tbody id="scan-body"></tbody></table></div></section>
+  <section class="panel bridge-panel"><div class="panel-heading"><h2>З’єднання та журнал мосту</h2><span class="read-badge" id="bridge-state">Очікуємо…</span></div><dl class="metric-grid" id="bridge-metrics"></dl><p id="bridge-last-error" class="view-message"></p><details class="log-details" open><summary>Останні події</summary><pre class="bridge-log" id="bridge-log">Очікуємо журнал…</pre></details></section>
+ </section>
+ <section class="device-strip" aria-label="Інформація про пристрій"><span>ANJ-4000W-24V</span><span id="device-serial">Серійний номер: —</span><span id="device-firmware">Прошивка: —</span></section>
+</main>
+<footer class="footer"><span>Anenji · ANJ-4000W-24V</span><span>Запис у налаштуваннях — із підтвердженням</span></footer>
+<dialog id="write-dialog" aria-labelledby="write-title" aria-describedby="write-summary"><h2 id="write-title">Підтвердити зміну?</h2><p id="write-summary"></p><div class="write-actions"><button class="cancel-button" type="button" id="write-cancel">Скасувати</button><button class="action-button" type="button" id="write-confirm">Підтвердити запис</button></div></dialog>
+<dialog id="node-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="quiet">Параметри вузла</span><button class="icon-button" id="close-dialog" type="button" aria-label="Закрити параметри"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="node-details"></div><p class="fine-print">Живі значення з інвертора. Цей інтерфейс лише читає дані.</p></dialog>
+</body></html>

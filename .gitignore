@@ -1,0 +1,21 @@
+# runtime data: database, outage schedule, logs
+data/
+*.db
+*.db-*
+*.sqlite*
+*.log
+
+# local configuration
+.env
+.env.*
+!.env.example
+
+# python / editors / os
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
