@@ -106,3 +106,28 @@
 .battery-hero .battery-runtime[hidden]{display:none}
 .chart-summary{flex-wrap:wrap}
 @media(max-width:719px){.battery-panel .battery-hero>span.battery-runtime{max-width:none}}
+
+/* графік відключень: вибір черги та кнопка оновлення (показуються, коли задано GPV_URL) */
+#schedule .schedule-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+#schedule #sch-sub{color:var(--muted);font-size:12px;line-height:1.3;white-space:nowrap}
+#schedule .schedule-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+#schedule .schedule-actions[hidden]{display:none}
+#schedule .schedule-queue-select{min-height:32px;height:32px;padding:0 26px 0 10px;border-radius:8px;border:1px solid var(--line);background-color:var(--bg);color:var(--ink);font-size:12px;font-weight:500;line-height:1;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a5b9bd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;transition:border-color .15s,color .15s,opacity .15s}
+#schedule .schedule-queue-select:hover,#schedule .schedule-refresh-btn:hover{border-color:var(--accent);color:var(--accent);filter:none}
+#schedule .schedule-queue-select option{background:#101c21;color:#edf7f3}
+#schedule .schedule-refresh-btn{min-height:32px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font-size:12px;font-weight:500;line-height:1;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:border-color .15s,color .15s,opacity .15s}
+#schedule .schedule-refresh-btn .sch-refresh-icon{width:13px;height:13px;flex:none}
+#schedule .schedule-refresh-btn:disabled,#schedule .schedule-queue-select:disabled{opacity:.6;cursor:wait}
+#schedule .schedule-refresh-btn.is-loading .sch-refresh-icon{animation:sch-spin .85s linear infinite}
+@keyframes sch-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#schedule .schedule-refresh-btn.is-loading .sch-refresh-icon{animation:none}}
+@media(max-width:719px){
+  #schedule .schedule-controls{margin-top:6px;gap:6px}
+  #schedule #sch-sub{font-size:11px}
+  #schedule .schedule-queue-select,#schedule .schedule-refresh-btn{min-height:36px;height:36px;font-size:12px}
+}
+@media(max-width:999px) and (max-height:500px){
+  #schedule .schedule-controls{margin-top:2px;gap:4px}
+  #schedule .schedule-queue-select,#schedule .schedule-refresh-btn{min-height:28px;height:28px;font-size:11px}
+  #schedule .sch-refresh-label{display:none}
+}

@@ -2,7 +2,7 @@
 import importlib.util, json, os, sys, tempfile
 from datetime import datetime, timedelta, timezone
 sys.stdout.reconfigure(encoding="utf-8")
-spec = importlib.util.spec_from_file_location("g", os.path.join(os.path.dirname(__file__), "..", "tools", "gpv_collect.py"))
+spec = importlib.util.spec_from_file_location("g", os.path.join(os.path.dirname(__file__), "..", "app", "gpv_collect.py"))
 g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
 
 now = datetime(2026, 11, 9, 10, 0, tzinfo=g.TZ)
@@ -29,4 +29,28 @@ try: g.build(payload, "9.9", now); raise AssertionError("no error")
 except ValueError as e: assert "GPV9.9" in str(e)
 out = os.path.join(tempfile.mkdtemp(), "outages.json"); g.publish(r, out)
 assert json.load(open(out, encoding="utf-8"))["outages"] == r["outages"] and not os.path.exists(out + ".tmp")
+# queues offered by the source, numeric order
+assert g.queues_in(payload) == ["1.1", "2.1"], g.queues_in(payload)
+assert g.queues_in({"fact": {"data": {"1": {"GPV10.1": {}, "GPV3.2": {}, "x": {}}}}}) == ["3.2", "10.1"]
+
+# collect(): queue precedence explicit > gpv_config.json > GPV_QUEUE; future planned works survive
+d = tempfile.mkdtemp(); out = os.path.join(d, "outages.json")
+g.fetch = lambda url, timeout=30: payload
+os.environ["GPV_QUEUE"] = "2.1"
+open(out, "w", encoding="utf-8").write(json.dumps({"outages": [
+    {"start": "2026-11-20T09:00:00+02:00", "end": "2026-11-20T17:00:00+02:00", "type": "planned", "note": "роботи"},
+    {"start": "2026-11-01T09:00:00+02:00", "end": "2026-11-01T17:00:00+02:00", "type": "planned"},
+    {"start": "2026-11-09T01:00:00+02:00", "end": "2026-11-09T02:00:00+02:00", "type": "gpv"}]}))
+r, avail = g.collect("http://fixture", out, now=now)
+assert r["queue"] == "2.1" and avail == ["1.1", "2.1"]                       # from env
+cfg = json.load(open(os.path.join(d, "gpv_config.json"), encoding="utf-8"))
+assert cfg["queue"] == "2.1" and cfg["queues"] == ["1.1", "2.1"]
+saved = json.load(open(out, encoding="utf-8"))["outages"]
+assert [x["type"] for x in saved] == ["gpv", "planned"], saved                # old gpv and past planned dropped
+g.collect("http://fixture", out, queue="1.1", now=now)                        # UI choice is remembered
+assert json.load(open(os.path.join(d, "gpv_config.json"), encoding="utf-8"))["queue"] == "1.1"
+assert g.collect("http://fixture", out, now=now, write=False)[0]["queue"] == "1.1"   # config beats env
+for bad in ("9.9",):
+    try: g.collect("http://fixture", out, queue=bad, now=now); raise AssertionError("no error")
+    except ValueError as e: assert "not in the source" in str(e)
 print("all ok")

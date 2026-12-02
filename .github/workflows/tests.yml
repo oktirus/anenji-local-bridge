@@ -12,10 +12,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Syntax
-        run: python -m py_compile app/bridge.py tools/preview.py tools/gpv_collect.py examples/publish_outages.py build_css.py
+        run: python -m py_compile app/bridge.py tools/preview.py app/gpv_collect.py examples/publish_outages.py build_css.py
       - name: Backend contracts
         run: |
           python tests/test_newui.py
           python tests/test_outages.py
           python tests/test_chglimit.py
           python tests/test_gpv_collect.py
+          python tests/test_gpv_refresh.py

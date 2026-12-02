@@ -25,6 +25,11 @@ from zoneinfo import ZoneInfo
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
+try:
+    import gpv_collect  # same directory: the outage collector, reused by the "Оновити" button
+except ImportError:
+    gpv_collect = None
+
 LISTEN_HOST = "0.0.0.0"
 LISTEN_PORT = int(os.environ.get("BRIDGE_PORT", "18899"))
 HTTP_PORT = int(os.environ.get("HTTP_PORT", "8099"))
@@ -1542,6 +1547,11 @@ async def charge_limit_tick():
 # ---------------------------------------------------------------------------
 
 OUTAGES_PATH = os.path.join(os.path.dirname(DB_PATH), "outages.json")
+# Optional live refresh from the UI (queue selector + button), see docs/outages.md.
+GPV_URL = os.environ.get("GPV_URL", "").strip()
+GPV_CONFIG_PATH = os.path.join(os.path.dirname(DB_PATH), "gpv_config.json")
+GPV_DEFAULT_QUEUES = tuple(f"{a}.{b}" for a in range(1, 7) for b in (1, 2))
+_gpv_lock = threading.Lock()
 OUTAGES_MAX_BYTES = 65536
 OUTAGES_STALE_H = 36
 OUTAGE_TYPES = ("gpv", "planned", "emergency")
@@ -1711,6 +1721,29 @@ def battery_runtime():
 _ANALYTICS_CACHE = {}
 
 
+def gpv_status():
+    """Queue selector state for the UI: what is configured and what the source offers."""
+    cfg = gpv_collect.load_config(GPV_CONFIG_PATH) if gpv_collect else {}
+    queues = [str(q)[:10] for q in (cfg.get("queues") or []) if isinstance(q, str)][:200]
+    return {"refresh_enabled": bool(GPV_URL and gpv_collect),
+            "configured_queue": str(cfg.get("queue") or os.environ.get("GPV_QUEUE", "")).strip()[:10],
+            "available_queues": queues or list(GPV_DEFAULT_QUEUES)}
+
+
+def refresh_outages(queue=None):
+    """Fetch GPV_URL now for `queue` (or the configured one), rewrite outages.json, remember the queue."""
+    if not (GPV_URL and gpv_collect):
+        raise PermissionError("оновлення вимкнене: не задано GPV_URL")
+    if queue is not None and not re.fullmatch(r"\d{1,2}\.\d{1,2}", str(queue)):
+        raise ValueError(f"некоректна черга: {str(queue)[:20]!r}")
+    with _gpv_lock:
+        gpv_collect.collect(GPV_URL, OUTAGES_PATH, queue, os.environ.get("GPV_ADDRESS", ""),
+                            float(os.environ.get("GPV_MAX_AGE_H", "6")))
+    view = outages_view()
+    view.update(gpv_status())
+    return view
+
+
 def analytics_cached(minutes, ttl=30):
     hit = _ANALYTICS_CACHE.get(minutes)
     if hit and time.time() - hit[0] < ttl:
@@ -1796,6 +1829,30 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": True, "poll": POLL, "charge_limit": CL,
                             "changed": changed})
             return
+        if url.path == "/api/outages/refresh":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length) or b"{}")
+                if not isinstance(payload, dict):
+                    raise ValueError("очікується JSON-об'єкт")
+            except Exception as exc:
+                self.send_json({"error": f"некоректний запит: {exc}"}, 400)
+                return
+            queue = payload.get("queue")
+            if queue is not None and not re.fullmatch(r"\d{1,2}\.\d{1,2}", str(queue)):
+                self.send_json({"error": f"некоректна черга: {str(queue)[:20]!r}"}, 400)
+                return
+            try:
+                view = refresh_outages(queue)
+            except PermissionError as exc:
+                self.send_json({"error": str(exc)}, 409)
+                return
+            except Exception as exc:
+                self.send_json({"error": f"{type(exc).__name__}: {exc}"[:300]}, 502)
+                return
+            STATE.note(f"графік відключень оновлено, черга {view.get('queue') or '—'}")
+            self.send_json({"ok": True, "outages": view})
+            return
         if url.path != "/api/write":
             self.send_json({"error": "not found"}, 404)
             return
@@ -1852,7 +1909,9 @@ class Handler(BaseHTTPRequestHandler):
                             "updated": updated, "now": time.time()})
             return
         if url.path == "/api/outages":
-            self.send_json(outages_view())
+            view = outages_view()
+            view.update(gpv_status())
+            self.send_json(view)
             return
         if url.path == "/api/config":
             self.send_json({"poll": POLL, "limits": POLL_LIMITS,

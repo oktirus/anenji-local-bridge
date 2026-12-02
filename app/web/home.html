@@ -26,7 +26,7 @@
       </section>
       <div class="flow-caption"><p class="flow-current" id="flow-text" role="status" aria-live="polite"></p><div class="flow-legend"><span><i class="flow-legend-active"></i>Енергія рухається</span><span><i></i>Немає потоку</span></div></div>
       <aside class="panel today-schedule" id="schedule" aria-labelledby="sch-title">
-        <h2 id="sch-title" class="today-title">Відключення</h2><p class="today-sub" id="sch-sub">…</p>
+        <h2 id="sch-title" class="today-title">Відключення</h2><div class="today-sub schedule-controls" id="sch-controls"><span id="sch-sub">…</span><div class="schedule-actions" id="sch-actions" hidden><label class="visually-hidden" for="sch-queue">Черга відключень</label><select id="sch-queue" class="schedule-queue-select" aria-label="Черга відключень"></select><button type="button" id="sch-refresh" class="schedule-refresh-btn" title="Оновити графік відключень" aria-label="Оновити графік відключень"><svg class="icon sch-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span class="sch-refresh-label">Оновити</span></button></div></div>
         <div class="segmented day-switch" role="group" aria-label="День графіка"><button type="button" data-day="0" aria-pressed="true">Сьогодні</button><button type="button" data-day="1" aria-pressed="false">Завтра</button></div>
         <p class="today-message" id="sch-msg" hidden></p>
         <p class="schedule-state" id="sch-state" hidden></p><div class="today-next" id="sch-next-box" data-tone="idle"><strong id="sch-next">Графік завантажується…</strong><span id="sch-next-sub"></span></div>

@@ -49,7 +49,7 @@ const dayLabel = ts => new Date(ts * 1000).toLocaleDateString('uk-UA', {day: 'nu
 
 /* ---------- state ---------- */
 let latest = null, outages = null, hist = null, skew = 0, fails = 0, range = 60, dayIdx = 0;
-let selectedNode = null, lastTrigger = null;
+let selectedNode = null, lastTrigger = null, schBusy = false, schFeedback = '';
 const nowSec = () => (Date.now() + skew) / 1000;
 
 function derive() {
@@ -154,16 +154,19 @@ function render() {
 function renderSchedule(st, Sx, now) {
   const O = outages, box = $('#sch-next-box'), strong = $('#sch-next'), sub = $('#sch-next-sub');
   const ruler = $('#ruler'), list = $('#sch-list');
+  syncQueueControls(O);
   $$('.day-switch button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.day) === dayIdx)));
   if (!Sx) {
     box.dataset.tone = 'idle';
     strong.textContent = !O ? (fails >= 2 ? 'Графік недоступний' : 'Графік завантажується…') : O.error ? 'Графік не читається' : 'Графік не підключено';
     $('#sch-msg').hidden = true;
-    sub.textContent = !O ? '' : O.error ? O.error : 'Розклад ще не записано (data/outages.json).';
+    sub.textContent = !O ? '' : O.error ? O.error : O.refresh_enabled ? 'Оберіть чергу й натисніть «Оновити».' : 'Розклад ще не записано (data/outages.json).';
     sub.classList.remove('is-warn');
     $('#sch-sub').textContent = '—'; $('#sch-count').textContent = ''; $('#sch-hours').textContent = '';
     $('#sch-total').hidden = true; $('#sch-state').hidden = true; $('#ruler-labels').textContent = '';
-    ruler.innerHTML = ''; AnenjiCharts.bind(ruler,{title:'Розклад відключень',items:[]}); list.innerHTML = ''; $('#sch-note').textContent = ''; $('#sch-alt').textContent = '';
+    ruler.innerHTML = ''; AnenjiCharts.bind(ruler,{title:'Розклад відключень',items:[]}); list.innerHTML = '';
+    const nt0 = $('#sch-note'); nt0.textContent = schFeedback; nt0.classList.toggle('is-warn', !!schFeedback);
+    $('#sch-alt').textContent = '';
     $('#legend-plan').hidden = true;
     return;
   }
@@ -226,7 +229,8 @@ function renderSchedule(st, Sx, now) {
       note:`${detail ? detail+'. ' : ''}Плановий стан; фактична наявність світла може відрізнятися.`};
   })});
   const n = spans.length;
-  $('#sch-sub').textContent = `${dayLabel(d0)}${O.queue ? ` · черга ${O.queue}` : ''}`;
+  // with the selector shown the queue is already visible there
+  $('#sch-sub').textContent = `${dayLabel(d0)}${O.queue && !O.refresh_enabled ? ` · черга ${O.queue}` : ''}`;
   $('#sch-total').hidden = false;
   $('#sch-count').textContent = n;
   $('#sch-count-label').textContent = `${n && n<5 ? 'відключення' : 'відключень'} ${dayIdx ? 'завтра' : 'за день'}`;
@@ -239,8 +243,8 @@ function renderSchedule(st, Sx, now) {
   $('#sch-alt').textContent = n ? `${dayIdx === 0 ? 'Сьогодні' : 'Завтра'} без світла: ${spans.map(fmtSpan).join(', ')}.` : 'Відключень немає.';
   const notes = [...new Set(O.items.filter(x => x.note).map(x => x.note))];
   const nt = $('#sch-note');
-  nt.classList.toggle('is-warn', !!O.stale);
-  nt.textContent = O.stale ? `Графік не оновлювався з ${O.updated}.` : `Оновлено ${O.updated}.${notes.length === 1 ? ' ' + notes[0] : ''}`;
+  nt.classList.toggle('is-warn', !!schFeedback || !!O.stale);
+  nt.textContent = schFeedback || (O.stale ? `Графік не оновлювався з ${O.updated}.` : `Оновлено ${O.updated}.${notes.length === 1 ? ' ' + notes[0] : ''}`);
 }
 
 /* ---------- render: history chart ---------- */
@@ -430,6 +434,52 @@ $$('[data-range]').forEach(b => b.addEventListener('click', () => {
   pollHistory();
 }));
 $$('[data-day]').forEach(b => b.addEventListener('click', () => { dayIdx = Number(b.dataset.day); render(); }));
+
+/* ---------- schedule: queue selector + live refresh (shown only when the bridge has GPV_URL) ---------- */
+function syncQueueControls(O) {
+  const box = $('#sch-actions'), sel = $('#sch-queue');
+  if (!box || !sel) return;
+  box.hidden = !(O && O.refresh_enabled);
+  if (box.hidden || schBusy) return;
+  const queues = O.available_queues || [], active = O.queue || O.configured_queue || '';
+  const want = (active && !queues.includes(active) ? [active] : []).concat(queues);
+  if ([...sel.options].filter(o => o.value).map(o => o.value).join() !== want.join()) {
+    sel.replaceChildren(...want.map(q => new Option(`Черга ${q}`, q)));
+  }
+  if (!active && !sel.querySelector('option[value=""]')) sel.prepend(new Option('Оберіть чергу', '', true, true));
+  if (active && sel.value !== active) sel.value = active;
+}
+
+async function refreshOutages(queue) {
+  if (schBusy) return;
+  const sel = $('#sch-queue'), btn = $('#sch-refresh'), lbl = btn && btn.querySelector('.sch-refresh-label');
+  const prevQ = (outages && (outages.queue || outages.configured_queue)) || '';
+  schBusy = true; schFeedback = '';
+  if (sel) sel.disabled = true;
+  if (btn) { btn.disabled = true; btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true'); }
+  if (lbl) lbl.textContent = 'Оновлюю…';
+  try {
+    const r = await fetch('/api/outages/refresh', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(queue ? {queue} : {}), cache: 'no-store',
+    });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || !res.ok) throw new Error(res.error || `HTTP ${r.status}`);
+    outages = res.outages;
+    if (outages && outages.now) skew = outages.now * 1000 - Date.now();
+  } catch (e) {
+    schFeedback = `Не вдалося оновити графік: ${e.message || e}`;
+    if (sel) sel.value = prevQ;
+  } finally {
+    schBusy = false;
+    if (sel) sel.disabled = false;
+    if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); }
+    if (lbl) lbl.textContent = 'Оновити';
+    render();
+  }
+}
+$('#sch-queue')?.addEventListener('change', e => { if (e.target.value) refreshOutages(e.target.value); });
+$('#sch-refresh')?.addEventListener('click', () => refreshOutages($('#sch-queue')?.value || undefined));
 
 const visible = () => document.visibilityState === 'visible';
 setInterval(() => { if (visible()) pollLatest(); }, 5000);

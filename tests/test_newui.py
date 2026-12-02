@@ -52,7 +52,9 @@ assert "assets/" not in css and "dispatch" not in css
 js = get("/new/home.js")[2].decode()
 for api in ("/api/latest", "/api/outages", "/api/history"):
     assert api in js
-assert "/api/write" not in js and "method:" not in js and "POST" not in js, "new interface must stay read-only"
+# home.js never writes to the inverter; its only POST refreshes the outage schedule
+assert "/api/write" not in js and "/api/config" not in js, "home.js must not change inverter settings"
+assert js.count("POST") == 1 and "/api/outages/refresh" in js, "unexpected POST in home.js"
 
 # Root enters the main UI; the legacy PAGE is retired and APIs still work.
 st, h, body = get("/")

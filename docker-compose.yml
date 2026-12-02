@@ -25,7 +25,7 @@ services:
     env_file: .env
     environment:
       GPV_OUT: /data/outages.json
-    command: ["sh", "-c", "while true; do python -u /tools/gpv_collect.py; sleep ${GPV_INTERVAL_S:-1800}; done"]
+    command: ["sh", "-c", "while true; do python -u /app/gpv_collect.py; sleep ${GPV_INTERVAL_S:-1800}; done"]
     volumes:
-      - ./tools:/tools:ro
+      - ./app:/app:ro
       - ./data:/data

@@ -10,7 +10,7 @@ Group=anenji
 WorkingDirectory=/opt/anenji-local-bridge
 EnvironmentFile=/opt/anenji-local-bridge/.env
 Environment=GPV_OUT=/var/lib/anenji-bridge/outages.json
-ExecStart=/usr/bin/python3 /opt/anenji-local-bridge/tools/gpv_collect.py
+ExecStart=/usr/bin/python3 /opt/anenji-local-bridge/app/gpv_collect.py
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

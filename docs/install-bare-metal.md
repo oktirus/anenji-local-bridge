@@ -27,6 +27,20 @@ journalctl -u anenji-bridge -f
 
 Unit-файл запускає міст від непривілейованого користувача `anenji`. Записувати можна лише в `/var/lib/anenji-bridge/`, там лежать база й `outages.json`. Шлях задано в `DB_PATH` усередині unit-файлу.
 
+## Що змінити, щоб усе працювало
+
+Параметри задаються у `/opt/anenji-local-bridge/.env`, його читають обидва сервіси. Після змін: `sudo systemctl restart anenji-bridge`.
+
+| Що | Обов'язково | Примітка |
+|---|---|---|
+| Статична адреса сервера й логера, правила на роутері | ✅ | [router/README.md](router/README.md) |
+| Вхідні TCP `18899` і `8099` з LAN | ✅ | `ufw allow from 192.168.1.0/24 to any port 18899,8099 proto tcp` |
+| `BATTERY_AH`, `BATTERY_V_NOM`, `BATTERY_FLOOR_SOC` | рекомендовано | SOC і прогноз автономії |
+| `GPV_URL`, `GPV_QUEUE` | для графіка | Вмикають вибір черги й кнопку «Оновити», див. [outages.md](outages.md) |
+| Таймер `anenji-gpv.timer` | за бажанням | Автооновлення графіка кожні 30 хв (див. [outages.md](outages.md)) |
+
+Дані лежать у `/var/lib/anenji-bridge/`: база, `outages.json`, `gpv_config.json`. Сервіси працюють від користувача `anenji`. Якщо графік пише ваш власний скрипт від іншого користувача, додайте того користувача в групу `anenji` і дайте групі право запису: `sudo chmod 2775 /var/lib/anenji-bridge`.
+
 ## 3. Запуск вручну (для перевірки)
 
 ```bash

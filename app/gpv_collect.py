@@ -13,11 +13,14 @@ first = off 00-30, second = off 30-60; maybe/mfirst/msecond = possible outage (s
 
 Configuration (environment or flags):
     GPV_URL     raw JSON URL                       --url
-    GPV_QUEUE   your queue, e.g. 3.1               --queue
+    GPV_QUEUE   default queue, e.g. 3.2            --queue
     GPV_OUT     path to outages.json (bridge data) --out
     GPV_ADDRESS optional label shown in the UI     --address
-On any error the previous outages.json is left untouched (the UI marks it stale after 36 h).
-Standard library only.
+The queue picked in the web UI is kept in gpv_config.json next to outages.json and wins over
+GPV_QUEUE (an explicit --queue wins over both). Future "planned"/"emergency" items already in
+outages.json are kept, only the "gpv" part is replaced. On any error the previous outages.json
+is left untouched (the UI marks it stale after 36 h). Standard library only.
+The bridge imports this module for the "Оновити" button, so both paths share one parser.
 """
 import argparse
 import json
@@ -32,6 +35,7 @@ TZ = ZoneInfo(os.environ.get("BRIDGE_TZ", "Europe/Kyiv"))
 OFF_HALVES = {"yes": (False, False), "no": (True, True), "first": (True, False), "second": (False, True)}
 MAYBE_HALVES = {"maybe": (True, True), "mfirst": (True, False), "msecond": (False, True)}
 MAX_BYTES = 5_000_000
+CONFIG_NAME = "gpv_config.json"
 
 
 def fetch(url, timeout=30):
@@ -104,6 +108,43 @@ def build(payload, queue, now, address="", max_age_h=6, include_possible=False):
             "address": address, "message": message, "outages": outages}
 
 
+def queues_in(payload):
+    """Queues present in the source, e.g. ["1.1", "1.2", ...], sorted numerically."""
+    names = set()
+    for queues in ((payload.get("fact") or {}).get("data") or {}).values():
+        if isinstance(queues, dict):
+            names.update(k[3:] for k in queues if k.startswith("GPV"))
+    return sorted(names, key=lambda q: tuple(int(x) if x.isdigit() else 0 for x in q.split(".")))
+
+
+def config_path(out):
+    return Path(out).with_name(CONFIG_NAME)
+
+
+def load_config(path):
+    try:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def keep_extra(result, target, now):
+    """Carry over future non-GPV items (planned works, emergencies) from the current file."""
+    try:
+        prev = json.loads(Path(target).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return result
+    for item in prev.get("outages") or []:
+        try:
+            if item.get("type") in ("planned", "emergency") and                     datetime.fromisoformat(item["end"]).astimezone(TZ) > now:
+                result["outages"].append(item)
+        except (KeyError, TypeError, ValueError):
+            continue
+    result["outages"].sort(key=lambda x: x["start"])
+    return result
+
+
 def publish(result, target):
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -112,30 +153,53 @@ def publish(result, target):
     os.replace(tmp, target)
 
 
+def collect(url, out, queue=None, address="", max_age_h=6, include_possible=False, now=None, write=True):
+    """Fetch, build and (optionally) publish. Returns (result, available_queues).
+
+    Queue: explicit argument > gpv_config.json > GPV_QUEUE. Raises on any problem without writing.
+    """
+    now = now or datetime.now(timezone.utc)
+    cfg_path = config_path(out)
+    queue = (queue or load_config(cfg_path).get("queue") or os.environ.get("GPV_QUEUE") or "").strip()
+    payload = fetch(url)
+    available = queues_in(payload)
+    if not queue:
+        raise ValueError("queue is not set (GPV_QUEUE or the selector in the UI)")
+    if available and queue not in available:
+        raise ValueError(f"queue {queue} is not in the source (available: {', '.join(available)})")
+    result = build(payload, queue, now, address, max_age_h, include_possible)
+    if write:
+        publish(keep_extra(result, out, now.astimezone(TZ)), out)
+        publish({"queue": queue, "queues": available,
+                 "updated": now.astimezone(TZ).isoformat(timespec="seconds")}, cfg_path)
+    return result, available
+
+
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--url", default=os.environ.get("GPV_URL"))
-    p.add_argument("--queue", default=os.environ.get("GPV_QUEUE"))
+    p.add_argument("--queue", help="override; default: gpv_config.json, then GPV_QUEUE")
     p.add_argument("--out", default=os.environ.get("GPV_OUT", "data/outages.json"))
     p.add_argument("--address", default=os.environ.get("GPV_ADDRESS", ""))
     p.add_argument("--max-age-hours", type=float, default=float(os.environ.get("GPV_MAX_AGE_H", "6")))
     p.add_argument("--include-possible", action="store_true", help="also show 'maybe' slots")
     p.add_argument("--dry-run", action="store_true", help="print the result, do not write")
     a = p.parse_args(argv)
-    if not a.url or not a.queue:
-        p.error("set --url/GPV_URL and --queue/GPV_QUEUE")
+    if not a.url:
+        p.error("set --url or GPV_URL")
     try:
-        result = build(fetch(a.url), a.queue, datetime.now(timezone.utc), a.address, a.max_age_hours, a.include_possible)
+        result, available = collect(a.url, a.out, a.queue, a.address, a.max_age_hours,
+                                    a.include_possible, write=not a.dry_run)
     except Exception as exc:
         print(f"outages.json not updated: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
     if a.dry_run:
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        print("available queues:", ", ".join(available), file=sys.stderr)
     else:
-        publish(result, a.out)
-        print(f"published {len(result['outages'])} interval(s) to {a.out}")
+        print(f"queue {result['queue']}: published {len(result['outages'])} interval(s) to {a.out}")
     return 0
 
 
