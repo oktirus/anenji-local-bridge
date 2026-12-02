@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Collect an hourly outage schedule (ГПВ) and publish it as outages.json for the bridge.
 
 Source: any JSON in the community "outage-data-ua" format, e.g.
